@@ -1,6 +1,6 @@
-# Real-Time Glycemic Drift & Risk Monitoring (MLOps — Chapter 7: DVC)
+# Real-Time Glycemic Drift & Risk Monitoring
 
-Student MLOps project implementing **Data & Model Version Control with DVC** for real-time glycemic drift and risk score prediction from Continuous Glucose Monitoring (CGM) telemetry.
+Project implementing **Data & Model Version Control with DVC** for real-time glycemic drift and risk score prediction from Continuous Glucose Monitoring (CGM) telemetry.
 
 ## Project Structure
 
