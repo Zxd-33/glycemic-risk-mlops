@@ -1,0 +1,5 @@
+outs:
+- md5: 5ac7b03be58630dc297746d847f635c5
+  size: 14016
+  hash: md5
+  path: glycemic_data.csv
