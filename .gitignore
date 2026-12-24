@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+env/
+venv/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data & Models (tracked by DVC, not Git)
+data/processed/cleaned.csv
+data/processed/features.csv
+data/processed/*_from_notebook.csv
+models/*.pkl
+
+# MLflow
+mlruns/
+mlflow.db

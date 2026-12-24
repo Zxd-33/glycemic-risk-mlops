@@ -1,0 +1,5 @@
+env/
+venv/
+notebooks/
+__pycache__/
+.git/

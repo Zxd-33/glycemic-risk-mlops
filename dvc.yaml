@@ -1,0 +1,72 @@
+# DVC Pipeline Definition for Real-Time Glycemic Drift & Risk Monitoring
+# Defines the ML pipeline as a Directed Acyclic Graph (DAG):
+#   process -> featurize -> train
+
+stages:
+
+  # ------------------------------------------------------------------------
+  # Stage 1: process
+  # Reads raw CGM telemetry -> cleans glitches, duplicates, NaNs, outliers
+  # ------------------------------------------------------------------------
+  process:
+    cmd: python src/data/process.py
+    deps:
+      - src/data/process.py
+      - data/raw/glycemic_data.csv
+    params:
+      - params.yaml:
+        - data.raw_path
+        - data.cleaned_path
+        - features.target
+    outs:
+      - data/processed/cleaned.csv:
+          cache: true
+
+  # ------------------------------------------------------------------------
+  # Stage 2: featurize
+  # Reads cleaned data -> computes glucose_drift + fits preprocessor
+  # ------------------------------------------------------------------------
+  featurize:
+    cmd: python src/features/build_features.py
+    deps:
+      - src/features/build_features.py
+      - data/processed/cleaned.csv
+    params:
+      - params.yaml:
+        - features.target
+        - features.numerical
+        - features.categorical
+        - data.cleaned_path
+        - data.features_path
+        - model.preprocessor_path
+    outs:
+      - data/processed/features.csv:
+          cache: true
+      - models/preprocessor.pkl:
+          cache: true
+
+  # ------------------------------------------------------------------------
+  # Stage 3: train
+  # Reads feature matrix -> trains model & writes metrics.json
+  # ------------------------------------------------------------------------
+  train:
+    cmd: python src/models/train.py
+    deps:
+      - src/models/train.py
+      - data/processed/features.csv
+      - models/preprocessor.pkl
+    params:
+      - params.yaml:
+        - train.model
+        - train.random_state
+        - train.random_forest
+        - data.test_size
+        - features.target
+        - model.experiment_name
+        - model.artifact_path
+    outs:
+      - models/model.pkl:
+          cache: true
+    metrics:
+      - metrics.json:
+          cache: false

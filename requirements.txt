@@ -1,0 +1,19 @@
+# Data processing
+pandas
+numpy
+
+# Machine learning
+scikit-learn
+
+# Visualization
+matplotlib
+
+# Experiment tracking
+mlflow
+
+# Data & model versioning
+dvc
+
+# Utilities
+pyyaml
+joblib

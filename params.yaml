@@ -1,0 +1,46 @@
+# Single source of truth for all pipeline configuration.
+# DVC tracks these keys to detect when a stage needs to re-run.
+
+data:
+  raw_path: data/raw/glycemic_data.csv
+  cleaned_path: data/processed/cleaned.csv
+  features_path: data/processed/features.csv
+  test_size: 0.2
+  random_state: 42
+
+features:
+  # Target variable: continuous glycemic drift & risk score (0-100)
+  target: risk_score
+  # Numerical features passed to the preprocessor (includes derived glucose_drift)
+  numerical:
+    - glucose_mg_dl
+    - prev_glucose_mg_dl
+    - glucose_drift
+    - heart_rate_bpm
+    - carbs_intake_g
+    - insulin_dose_u
+    - fasting_hours
+    - sensor_age_days
+  # Categorical features that will be one-hot encoded
+  categorical:
+    - activity_level
+    - time_period
+
+train:
+  # Which model to use: "linear_regression" or "random_forest"
+  model: random_forest
+  random_state: 42
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    min_samples_split: 2
+
+model:
+  preprocessor_path: models/preprocessor.pkl
+  artifact_path: models/model.pkl
+  experiment_name: glycemic-drift-risk-monitoring
+
+mlflow:
+  enabled: false
+  tracking_uri: http://localhost:5000
+  experiment_name: glycemic-drift-risk-monitoring
