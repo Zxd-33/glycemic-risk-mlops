@@ -1,0 +1,97 @@
+schema: '2.0'
+stages:
+  process:
+    cmd: python src/data/process.py
+    deps:
+    - path: data/raw/glycemic_data.csv
+      hash: md5
+      md5: 5ac7b03be58630dc297746d847f635c5
+      size: 14016
+    - path: src/data/process.py
+      hash: md5
+      md5: cd26e15d4ab9aaf4feb41383ae9f33e7
+      size: 4613
+    params:
+      params.yaml:
+        data.cleaned_path: data/processed/cleaned.csv
+        data.raw_path: data/raw/glycemic_data.csv
+        features.target: risk_score
+    outs:
+    - path: data/processed/cleaned.csv
+      hash: md5
+      md5: 9f9b1c554ecefa6bff64e12d56053755
+      size: 13777
+  featurize:
+    cmd: python src/features/build_features.py
+    deps:
+    - path: data/processed/cleaned.csv
+      hash: md5
+      md5: 9f9b1c554ecefa6bff64e12d56053755
+      size: 13777
+    - path: src/features/build_features.py
+      hash: md5
+      md5: 931f1efb9aaa2434a4b7ef4544dd375a
+      size: 3392
+    params:
+      params.yaml:
+        data.cleaned_path: data/processed/cleaned.csv
+        data.features_path: data/processed/features.csv
+        features.categorical:
+        - activity_level
+        - time_period
+        features.numerical:
+        - glucose_mg_dl
+        - prev_glucose_mg_dl
+        - glucose_drift
+        - heart_rate_bpm
+        - carbs_intake_g
+        - insulin_dose_u
+        - fasting_hours
+        - sensor_age_days
+        features.target: risk_score
+        model.preprocessor_path: models/preprocessor.pkl
+    outs:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: 47ae37b482e14b846ccdd8bf77b1cf52
+      size: 48885
+    - path: models/preprocessor.pkl
+      hash: md5
+      md5: baa19f261226ef7e489f22a9128ee28a
+      size: 4207
+  train:
+    cmd: python src/models/train.py
+    deps:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: 47ae37b482e14b846ccdd8bf77b1cf52
+      size: 48885
+    - path: models/preprocessor.pkl
+      hash: md5
+      md5: baa19f261226ef7e489f22a9128ee28a
+      size: 4207
+    - path: src/models/train.py
+      hash: md5
+      md5: 9f55cf8b5d2f7dc84803d30d59d9895d
+      size: 3184
+    params:
+      params.yaml:
+        data.test_size: 0.2
+        features.target: risk_score
+        model.artifact_path: models/model.pkl
+        model.experiment_name: glycemic-drift-risk-monitoring
+        train.model: random_forest
+        train.random_forest:
+          n_estimators: 200
+          max_depth: 10
+          min_samples_split: 2
+        train.random_state: 42
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 4f96b6ceb999bcef3dd0ca6231b48e2a
+      size: 57
+    - path: models/model.pkl
+      hash: md5
+      md5: b793e27ec6cbb191fbf0c15ef8bfc5ff
+      size: 3453297
