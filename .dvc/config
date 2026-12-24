@@ -1,0 +1,4 @@
+[core]
+    remote = myremote
+['remote "myremote"']
+    url = C:/Users/dell/Desktop/BUT/S5/MLOps/dvc-remote/glycemic-risk-mlops
